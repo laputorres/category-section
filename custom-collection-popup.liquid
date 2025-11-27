@@ -1,0 +1,388 @@
+<section class="custom-collection-popup page-width section-{{ section.id }}-padding">
+  <div class="collection-title">
+    <h2 class="rich-text__heading rte h2 inline-richtext{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+      {{ section.settings.title }}
+    </h2>
+    <p class="rich-text__caption scroll-trigger animate--slide-in">
+      {{ section.settings.subtitle }}
+    </p>
+  </div>
+
+  <div class="collection-grid">
+    {% for block in section.blocks %}
+      {% assign image = block.settings.image | default: block.settings.collection.featured_image %}
+      {% assign collection = block.settings.collection %}
+
+      {%- comment -%}
+        Asignamos tamaños aleatorios a cada bloque (para que la galería se vea variada)
+      {%- endcomment -%}
+      {% capture random_class %}
+        {% assign r = forloop.index0 | modulo: 4 %}
+        {% case r %}
+          {% when 0 %} wide
+          {% when 1 %} tall
+          {% when 2 %} big
+          {% else %}{% endcase %}
+      {% endcapture %}
+
+      <div class="collection-card {{ random_class | strip }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+        <div class="collection-card-inner" data-has-subcollections="{{ block.settings.has_subcollections }}">
+          <a href="{{ collection.url }}" class="collection-link">
+            {% if image %}
+              <img
+                src="{{ image | image_url: width: 600 }}"
+                alt="{{ block.settings.title | escape }}"
+                class="collection-image"
+              >
+            {% endif %}
+            <h3 class="card-title">{{ block.settings.title }}</h3>
+          </a>
+
+          {% if block.settings.has_subcollections %}
+            <div class="subcollections-popup hidden" id="popup-{{ block.id }}">
+              <div class="popup-content">
+                <button class="close-popup" aria-label="Cerrar">&times;</button>
+                <h4 class="popup_title title h2">{{ block.settings.popup_title }}</h4>
+                <div class="subcollection-links">
+                  {% if block.settings.sub1_label != blank %}
+                    <a href="{{ block.settings.sub1_url }}" class="sub-link button{% if block.settings.button_style_secondary %} button--secondary{% else %} button--primary{% endif %}">
+                      {{ block.settings.sub1_label }}
+                    </a>
+                  {% endif %}
+                  {% if block.settings.sub2_label != blank %}
+                    <a href="{{ block.settings.sub2_url }}" class="sub-link button{% if block.settings.button_style_secondary %} button--secondary{% else %} button--primary{% endif %}">
+                      {{ block.settings.sub2_label }}
+                    </a>
+                  {% endif %}
+                  {% if block.settings.sub3_label != blank %}
+                    <a href="{{ block.settings.sub3_url }}" class="sub-link button{% if block.settings.button_style_secondary %} button--secondary{% else %} button--primary{% endif %}">
+                      {{ block.settings.sub3_label }}
+                    </a>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+
+<style>
+   .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+      padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+      
+    }
+
+
+  .collection-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  justify-content: center;
+    justify-items: center;
+    align-content: center;
+    align-items: center;
+}
+
+.collection-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f7f7f7;
+  transition: transform 0.3s ease;
+}
+
+.collection-card:hover {
+  transform: scale(1.1);
+}
+
+/* Tamaños dinámicos */
+.collection-card.wide {
+  grid-column: span 1;
+}
+
+.collection-card.tall {
+  grid-row: span 1;
+}
+
+.collection-card.big {
+  grid-column: span 1;
+  grid-row: span 1;
+}
+
+.collection-image {
+  width: 100%;
+  height: 100%;
+  
+}
+  .collection-title{
+  text-align:center;
+  }
+
+  .collection-title p{
+  font-size:2rem;
+  color:#000000;
+  }
+
+  .collection-title h2{
+        color: #7a8b99;
+    font-size: 6.4rem;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  
+
+  .card-title {
+    margin-top: 1rem;
+    font-size: 4rem;
+    font-weight: 600;
+    color: #fff;
+    position: absolute;
+    top: 0;
+    left: 4%;
+    max-width: 50%;
+  }
+  .collection-link{
+          background: #fff;
+          color:rgb(var(--color-button-text));
+      display: flex;
+      flex-wrap:wrap;
+      align-items: center;
+          min-height: 136px;
+      
+      border-radius: 20px;
+      text-decoration:none;
+      justify-content:center;
+      gap:10px;
+  }
+  
+  .subcollections-popup {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+
+  .popup-content {
+    background-color: #fff;
+    background-image:url("https://cdn.shopify.com/s/files/1/0734/2977/8597/files/vecteezy_cute-dog-s-footprint-line-animals-silhouette-pet-icon-on-a.svg?v=1761184287");
+      background-size: 100px;
+    padding: 2rem;
+    border-radius: 1rem;
+    text-align: center;
+    max-width: 600px;
+    width: 90%;
+    text-align:end;
+  }
+
+  .close-popup {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    line-height: 1;
+    top: 1rem;
+    right: 1.5rem;
+    cursor: pointer;
+  }
+
+  .popup_title{
+  text-align:center;
+  font-size:4rem;
+  color:#b8672e;
+  }
+
+  .subcollection-links {
+    display: flex;
+        justify-content: space-evenly;
+    gap: 1rem;
+    margin-top: 2rem;
+        margin-bottom: 5rem;
+  }
+
+
+  .hidden {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .collection-grid{
+    grid-template-columns:repeat(1,1fr);
+
+    }
+    .collection-card:hover{
+    transform:none;
+    }
+  .collection-title{
+    margin-bottom:10px;
+  } 
+  
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.collection-card-inners').forEach((card) => {
+      const hasSub = card.dataset.hasSubcollections === 'true';
+      if (hasSub) {
+        card.addEventListener('click', (e) => {
+          e.preventDefault();
+          const popup = card.parentElement.querySelector('.subcollections-popup');
+          popup.classList.remove('hidden');
+        });
+      }
+    });
+
+    document.querySelectorAll('.close-popup').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btn.closest('.subcollections-popup').classList.add('hidden');
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('subcollections-popup')) {
+        e.target.classList.add('hidden');
+      }
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Colecciones con popup",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Titulo",
+      "default":"Titulo"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitulo",
+      "default":"Subtitulo"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    },
+    {
+      "type": "color",
+      "id": "card_color",
+      "default":"#f7f5f0",
+      "label": "Cards Color"
+    },
+    {
+      "type": "color",
+      "id": "card__title_color",
+      "default":"#f7f5f0",
+      "label": "Titulo Cards Color"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_block",
+      "name": "Colección",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Colección principal"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Título personalizado",
+          "default": "Nombre de colección"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Imagen personalizada"
+        },
+
+        {
+          "type": "checkbox",
+          "id": "has_subcollections",
+          "label": "¿Tiene subcolecciones?",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "popup_title",
+          "default": "title",
+          "label": "Titulo del popup",
+          "visible_if": "{{ block.settings.has_subcollections }}"
+        },
+        {
+          "type": "richtext",
+          "id": "sub1_label",
+          "label": "Subcolección 1 - nombre",
+          "visible_if": "{{ block.settings.has_subcollections }}"
+        },
+        {
+          "type": "url",
+          "id": "sub1_url",
+          "label": "Subcolección 1 - enlace",
+          "visible_if": "{{ block.settings.has_subcollections }}"
+        },
+        {
+          "type": "text",
+          "id": "sub2_label",
+          "label": "Subcolección 2 - nombre",
+          "visible_if": "{{ block.settings.has_subcollections }}"
+        },
+        {
+          "type": "url",
+          "id": "sub2_url",
+          "label": "Subcolección 2 - enlace",
+          "visible_if": "{{ block.settings.has_subcollections }}"
+        },
+        {
+          "type": "text",
+          "id": "sub3_label",
+          "label": "Subcolección 3 - nombre",
+          "visible_if": "{{ block.settings.has_subcollections }}"
+        },
+        {
+          "type": "url",
+          "id": "sub3_url",
+          "label": "Subcolección 3 - enlace",
+          "visible_if": "{{ block.settings.has_subcollections }}"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 5,
+  "presets": [
+    {
+      "name": "Colecciones con popup de subcategorías",
+      "category": "Colecciones"
+    }
+  ]
+}
+{% endschema %}
